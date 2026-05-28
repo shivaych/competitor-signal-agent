@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+dist
+.env
+.env.local
+.env*.local
+.DS_Store
+*.log
+data/leads.json
+data/*.json
+!data/.gitkeep
+.vercel
+next-env.d.ts
+
+.vercel
+.env*.local
