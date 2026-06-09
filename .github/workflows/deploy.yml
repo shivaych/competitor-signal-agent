@@ -29,6 +29,8 @@ jobs:
             git reset --hard origin/main
             npm ci --include=dev
             # basePath must be baked in at build time to match the Nginx path.
-            NEXT_BASE_PATH=/competitor npm run build
+            # Cap heap (small 2 GB box) and drop the build cache to bound disk.
+            NEXT_BASE_PATH=/competitor NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=1536 npm run build
+            rm -rf .next/cache
             pm2 startOrReload ecosystem.config.js --update-env
             pm2 save
