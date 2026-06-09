@@ -1,0 +1,34 @@
+name: Deploy
+
+# Push to main -> SSH to the server, rebuild the Next.js dashboard, reload PM2.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-competitor-signal-agent
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          command_timeout: 20m
+          script: |
+            set -euo pipefail
+            APP_DIR="$HOME/apps/competitor-signal-agent"
+            cd "$APP_DIR"
+            git fetch origin main
+            git reset --hard origin/main
+            npm ci --include=dev
+            # basePath must be baked in at build time to match the Nginx path.
+            NEXT_BASE_PATH=/competitor npm run build
+            pm2 startOrReload ecosystem.config.js --update-env
+            pm2 save
